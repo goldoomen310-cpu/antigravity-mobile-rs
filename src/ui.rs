@@ -145,7 +145,7 @@ impl AntigravityApp {
         }
         self.style_applied = true;
 
-        let mut style = (*ctx.style()).clone();
+        let mut style = (*ctx.style_of(egui::Theme::Dark)).clone();
         style.text_styles = [
             (TextStyle::Heading, FontId::proportional(20.0)),
             (TextStyle::Body, FontId::proportional(15.5)),
@@ -180,7 +180,7 @@ impl AntigravityApp {
         visuals.selection.bg_fill = ACCENT_BLUE;
 
         style.visuals = visuals;
-        ctx.set_style(style);
+        ctx.set_style_of(egui::Theme::Dark, style);
     }
 
     fn poll_agent(&mut self) {
@@ -365,7 +365,7 @@ impl eframe::App for AntigravityApp {
                                 .corner_radius(CornerRadius::same(14))
                                 .inner_margin(Margin::symmetric(14, 12))
                                 .show(ui, |ui| {
-                                    ui.set_size(ui.available_size());
+                                    ui.set_min_size(ui.available_size());
                                     ui.label(RichText::new(format!("Workspace: {}", self.workspace)).size(13.5).color(ACCENT_SOFT));
                                     ui.separator();
                                     if let Some((name, content)) = &self.selected_file_preview {
@@ -403,7 +403,7 @@ impl eframe::App for AntigravityApp {
                                 .corner_radius(CornerRadius::same(14))
                                 .inner_margin(Margin::symmetric(14, 12))
                                 .show(ui, |ui| {
-                                    ui.set_size(ui.available_size());
+                                    ui.set_min_size(ui.available_size());
                                     ui.horizontal(|ui| {
                                         let w = (ui.available_width() - 88.0).max(120.0);
                                         ui.add_sized([w, 42.0], egui::TextEdit::singleline(&mut self.terminal_cmd));
@@ -429,7 +429,7 @@ impl eframe::App for AntigravityApp {
                                 .corner_radius(CornerRadius::same(14))
                                 .inner_margin(Margin::symmetric(14, 12))
                                 .show(ui, |ui| {
-                                    ui.set_size(ui.available_size());
+                                    ui.set_min_size(ui.available_size());
                                     egui::ScrollArea::vertical().show(ui, |ui| {
                                         ui.label(RichText::new("Gemini API Key").strong());
                                         ui.add_sized([ui.available_width(), 42.0], egui::TextEdit::singleline(&mut self.api_key).password(true));

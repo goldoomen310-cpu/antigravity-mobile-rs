@@ -17,18 +17,21 @@ jobs:
         with:
           targets: aarch64-linux-android
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK r27c & cargo-apk2
+      - name: Install Android NDK & SDK Build Tools
         run: |
-          sdkmanager "ndk;27.2.12479018" "build-tools;35.0.0" "platforms;android-35"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> $GITHUB_ENV
-          cargo install cargo-apk2 --locked
+          SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "ndk;27.2.12479018" "build-tools;35.0.0" "platforms;android-35"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Install cargo-apk2
+        run: cargo install cargo-apk2 --locked
 
       - name: Build ARM64 APK
-        run: |
-          cargo apk2 build --release --target aarch64-linux-android --lib
+        run: cargo apk2 build --release --target aarch64-linux-android --lib
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

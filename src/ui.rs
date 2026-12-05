@@ -122,25 +122,25 @@ impl AntigravityApp {
 }
 
 impl eframe::App for AntigravityApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.poll_agent();
         if self.rx.is_some() {
-            ctx.request_repaint_after(std::time::Duration::from_millis(80));
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(80));
         }
 
-        egui::TopBottomPanel::top("nav").show(ctx, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.selectable_value(&mut self.tab, Tab::Agent, "Agent");
-                ui.selectable_value(&mut self.tab, Tab::Files, "Files");
-                ui.selectable_value(&mut self.tab, Tab::Terminal, "Terminal");
-                ui.selectable_value(&mut self.tab, Tab::Settings, "ADB & Settings");
-                ui.label(format!("| {}", self.status));
-            });
+        ui.horizontal_wrapped(|ui| {
+            ui.selectable_value(&mut self.tab, Tab::Agent, "Agent");
+            ui.selectable_value(&mut self.tab, Tab::Files, "Files");
+            ui.selectable_value(&mut self.tab, Tab::Terminal, "Terminal");
+            ui.selectable_value(&mut self.tab, Tab::Settings, "ADB & Settings");
+            ui.label(format!("| {}", self.status));
         });
+        ui.separator();
 
-        egui::CentralPanel::default().show(ctx, |ui| match self.tab {
+        match self.tab {
             Tab::Agent => {
-                egui::ScrollArea::vertical().max_height(ui.available_height() - 90.0).show(ui, |ui| {
+                let chat_height = (ui.available_height() - 54.0).max(120.0);
+                egui::ScrollArea::vertical().max_height(chat_height).show(ui, |ui| {
                     for msg in &self.messages {
                         let prefix = if msg.role == "user" { "You" } else { "Antigravity" };
                         ui.group(|ui| {
@@ -231,6 +231,6 @@ impl eframe::App for AntigravityApp {
                     ui.monospace(format!("{} -> {}:{}", svc.service_type, svc.host, svc.port));
                 }
             }
-        });
+        }
     }
 }

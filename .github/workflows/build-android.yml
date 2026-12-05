@@ -1,0 +1,37 @@
+name: Build Pure-Rust Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust & aarch64-linux-android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK r27c & cargo-apk2
+        run: |
+          sdkmanager "ndk;27.2.12479018" "build-tools;35.0.0" "platforms;android-35"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> $GITHUB_ENV
+          cargo install cargo-apk2 --locked
+
+      - name: Build ARM64 APK
+        run: |
+          cargo apk2 build --release --target aarch64-linux-android --lib
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-mobile-rs-arm64
+          path: target/release/apk/*.apk

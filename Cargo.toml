@@ -57,8 +57,18 @@ features = ["clipboard", "links"]
 [package.metadata.android]
 package = "com.goldoomen.antigravity"
 apk_name = "antigravity-mobile-rs"
-target_sdk_version = 35
+strip = "strip"
+
+[package.metadata.android.sdk]
 min_sdk_version = 26
+target_sdk_version = 35
+
+[package.metadata.android.application]
+label = "Antigravity Mobile"
+
+[package.metadata.android.signing.release]
+path = "release.keystore"
+keystore_password = "android"
 
 [[package.metadata.android.uses_permission]]
 name = "android.permission.INTERNET"

@@ -30,6 +30,13 @@ jobs:
       - name: Install cargo-apk2
         run: cargo install cargo-apk2 --locked
 
+      - name: Generate signing keystore
+        run: |
+          keytool -genkeypair -v -keystore release.keystore -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Build ARM64 APK
         run: cargo apk2 build --release --target aarch64-linux-android --lib
 

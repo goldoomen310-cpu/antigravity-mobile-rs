@@ -57,7 +57,6 @@ features = ["clipboard", "links"]
 [package.metadata.android]
 package = "com.goldoomen.antigravity"
 apk_name = "antigravity-mobile-rs"
-version_code = 2
 strip = "strip"
 
 [package.metadata.android.sdk]
